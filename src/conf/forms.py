@@ -1,7 +1,8 @@
 from django import forms
 from django.core.mail import EmailMessage
 from django.core.exceptions import ValidationError
-from django.contrib.auth import get_user_model, authenticate
+from django.contrib.auth import get_user_model
+from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.tokens import default_token_generator
 from django.contrib.auth.password_validation import validate_password
 from django.core.mail import send_mail
@@ -11,11 +12,11 @@ from django.utils.http import urlsafe_base64_encode
 
 User = get_user_model()
 
-def verify_email(request, user):
+def verify_email(request, user, app):
     uid = urlsafe_base64_encode(force_bytes(user.pk))
     token = default_token_generator.make_token(user)
 
-    verify_path = reverse("activate", kwargs={"uidb64": uid, "token": token})
+    verify_path = reverse(app, kwargs={"uidb64": uid, "token": token})
     verify_url = request.build_absolute_uri(verify_path)
 
     msg = EmailMessage(
@@ -26,7 +27,7 @@ def verify_email(request, user):
     )
     msg.encoding = "utf-8"
     msg.send()
-    
+
 class SignupForm(forms.ModelForm):
     password = forms.CharField(widget=forms.PasswordInput)
     password_confirm = forms.CharField(widget=forms.PasswordInput)
@@ -64,35 +65,17 @@ class SignupForm(forms.ModelForm):
 
 
 class LoginForm(forms.Form):
-    password = forms.CharField(widget=forms.PasswordInput)
+    email = forms.EmailField(
+        label="Email",
+        widget=forms.EmailInput(attrs={"placeholder": "Email here."}),
+    )
+    password = forms.CharField(
+        label="Password",
+        widget=forms.PasswordInput(attrs={"placeholder": "Password here."}),
+    )
 
-    class Meta:
-        model = User
-        fields = ["email", "password"]
-
-    def save(self, commit=True):
-        user = super().save(commit=False)
-        user.set_password(self.cleaned_data["password"])
-        user.is_active = False
-        user.username = self.cleaned_data["username"]
-        if commit:
-            user.save()
-        return user
-
-    def clean(self):
-        cleaned_data = super().clean()
-        email = cleaned_data.get("email")
-        password = cleaned_data.get("password")
-
-        if email and password:
-            self.user = authenticate(
-                self.request,
-                username=email,  # or email=email depending on your custom User USERNAME_FIELD
-                password=password,
-            )
-            if self.user is None:
-                raise forms.ValidationError("Invalid email or password.")
-            if not self.user.is_active:
-                raise forms.ValidationError("This account is not activated.")
-
-        return cleaned_data
+class DeleteForm(forms.Form):
+    password = forms.CharField(
+        label="Password",
+        widget=forms.PasswordInput(attrs={"placeholder": "Password here."}),
+    )

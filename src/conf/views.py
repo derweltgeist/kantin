@@ -1,16 +1,17 @@
 from django.shortcuts import render, redirect
-from django.contrib import messages
-from django.contrib.auth import login, get_user_model
+from django.contrib.auth import login, get_user_model, authenticate, logout
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.tokens import default_token_generator
 from django.utils.encoding import force_str
 from django.utils.http import urlsafe_base64_decode
 
-from .forms import SignupForm, LoginForm, verify_email
+from .forms import SignupForm, LoginForm, DeleteForm, verify_email
 
 User = get_user_model()
 
-# Create your views here.
 def signup(request):
+    if request.user.is_authenticated:
+        return redirect("/home")  # replace with your target url name
     status = "hidden"
     if request.method == "POST":
         form = SignupForm(request.POST)
@@ -18,32 +19,36 @@ def signup(request):
             user = form.save(commit=False)
             user.is_active = False
             user.save()
-            verify_email(request, user)
+            verify_email(request, user, "activate")
             status = ""
+        else:
+            form.add_error(None, "An internal error has occured.")
     else:
         form = SignupForm()
     return render(request, "account/signup.html", {"form": form, "display" : status})
 
-def login(request):
+def login_website(request):
     if request.user.is_authenticated:
         return redirect("/home")  # replace with your target url name
-
     if request.method == "POST":
         form = LoginForm(request.POST)
         if form.is_valid():
-            login(request, form.user)
-            next_url = request.POST.get("next") or request.GET.get("next")
-            if next_url and next_url.startswith("/"):
-                return redirect(next_url)
-            return redirect("home")
+            email    = form.cleaned_data.get("email")
+            password = form.cleaned_data.get("password")
+            user = authenticate(username=email, password=password)
+            if user is None:
+                form.add_error(None, "Invalid email and/or password.")
+            else:
+                login(request, user)
+                return redirect("home")
+        else:
+            form.add_error(None, "An internal error has occured.")
     else:
         form = LoginForm()
 
     return render(request, "account/login.html", {"form": form})
 
 def activate(request, uidb64, token):
-    message = ""
-
     try:
         uid = force_str(urlsafe_base64_decode(uidb64))
         user = User.objects.get(pk=uid)
@@ -51,11 +56,85 @@ def activate(request, uidb64, token):
         user = None
 
     if user is not None and default_token_generator.check_token(user, token):
-        if not user.is_active:
+        if user.is_active:
+            redirect('home')
+        else:
             user.is_active = True
             user.save(update_fields=["is_active"])
             user.backend = "django.contrib.auth.backends.ModelBackend"
-            login(request)
-            return redirect("home")
+            login(request, user)
+            request.session["newly_activated"] = True
+            return redirect('/conf/account/setup')
 
-    return render(request, "account/invalid.html", {"message" : message}, status=400)
+    return render(request, "account/invalid.html", status=400)
+
+@login_required
+def setup(request):
+    data = request.session.pop("newly_activated", False)
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "customer":
+            user = request.user
+            user.user_type = "customer"
+            user.save(update_fields=["user_type"])
+            return redirect("/customer")
+        elif action == "stall":
+            user = request.user
+            user.user_type = "stall"
+            user.save(update_fields=["user_type"])
+            return redirect("/stall")
+
+    if request.user.is_authenticated and data:
+        return render(request, "account/setup.html")
+    else:
+        return redirect("/home")
+
+@login_required
+def settings(request):
+    delete_message = ""
+    delete_hidden  = "hidden"
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "logout":
+            logout(request)
+            return redirect("home")
+        elif action == "delete":
+            verify_email(request, request.user, "delete")
+            delete_message = "Check your email for the verification link, as well as the spam folder if required."
+            delete_hidden  = ""
+
+    return render(request, "account/settings.html", {"delete_message" : delete_message, "delete_hidden" : delete_hidden})
+
+def delete(request, uidb64, token):
+    try:
+        uid = force_str(urlsafe_base64_decode(uidb64))
+        user = User.objects.get(pk=uid)
+    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+        user = None
+
+    if user is not None and default_token_generator.check_token(user, token):
+        request.session["want_to_delete"] = True
+        return redirect('/conf/account/delete_confirm')
+    else:
+        return redirect('/home')
+
+@login_required
+def confirm_delete(request):
+    hidden  = "hidden"
+    message = ""
+    if request.method == "POST":
+        form = DeleteForm(request.POST)
+        if form.is_valid():
+            password = form.cleaned_data.get("password")
+            user     = request.user
+            if user.check_password(password):
+                logout(request)
+                user.delete()
+                return redirect("/home")
+            else:
+                message = "Invalid password."
+                hidden  = ""
+        else:
+            form.add_error(None, "An internal error has occured.")
+    return render(request, 'account/delete.html', {"form" : DeleteForm, "hidden" : hidden, "message" : message})

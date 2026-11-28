@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Sign Up — Kantin{% endblock %}
+{% block content %}
+{% load static %}
+<div
+class="flex min-h-screen items-center justify-center pt-4 bg-linear-to-r from-purple-800 via-blue-400 to-cyan-400">
+    <div class="shadow-sm rounded-xl bg-white p-10 w-full lg:w-1/2 min-h-screen lg:h-auto">
+        <p class="font-bold text-xl mb-4 mt-8 lg:mt-0">Confirm Deletion</p>
+        <p class="font-normal text-sm mb-4">Please type your password to confirm for security.</p>
+        <form method="post">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="my-5 bg-red-100 text-red-900 p-5 text-sm">
+                <p>An error is detected.</p>
+                <span class="font-thin">{{ form.non_field_errors }}</span>
+            </div>
+            {% endif %}
+            <label class="text-sm font-normal my-5" for="{{ form.password.id_for_label }}">Enter Password</label>
+            <div class="my-2 w-full flex flex-col md:flex-row">
+                <input
+                    id="{{ form.password.id_for_label }}"
+                    name="{{ form.password.name }}"
+                    type="password"
+                    placeholder="Password here."
+                    value="{{ form.password.value|default:'' }}"
+                    class="p-2 rounded border font-thin text-sm w-full lg:w-4/5"
+                >
+                <button
+                    data-toggle-password="{{ form.password.id_for_label }}"
+                    type="button"
+                    class="w-full md:w-1/5 p-2 m-0 mt-2 md:mt-0 md:ml-2 font-thin text-sm text-center rounded border bg-gray-900 border-gray-900 text-white hover:bg-white hover:text-black"
+                >Show</button>
+            </div>
+            {% if form.password.errors %}
+            <div class="my-5 text-sm bg-red-100 text-red-900 p-5">
+                <p>Error in password:</p>
+                <ul class="font-thin">
+                {% for error in form.password.errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+            <button type="submit" class="text-xl my-5 p-5 w-full font-thin text-center rounded border-2 bg-red-900 border-red-900 text-white hover:bg-white hover:text-black">
+                Delete
+            </button>
+            <div class="{{ hidden }} my-5 text-sm bg-red-100 text-red-900 p-5">
+                <p>{{ message }}</p>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+
+document.querySelectorAll("[data-toggle-password]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+        const input = document.getElementById(btn.dataset.togglePassword);
+        const isHidden = input.type === "password";
+        if (!input) return;
+        input.type = isHidden ? "text" : "password";
+        btn.innerText = isHidden ? "Hide" : "Show";
+    });
+});
+
+</script>
+
+{% endblock %}

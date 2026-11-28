@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Sign Up — Kantin{% endblock %}
+{% block content %}
+{% load static %}
+<div
+class="flex min-h-screen items-center justify-center pt-4 bg-linear-to-r from-purple-800 via-blue-400 to-cyan-400">
+    <div class="shadow-sm rounded-xl bg-white p-10 w-full lg:w-1/2 min-h-screen lg:h-auto">
+        <p class="font-bold text-xl mb-4 mt-8 lg:mt-0">Select the account type:</p>
+        <form method="post">
+            {% csrf_token %}
+            <button  type="submit" name="action" value="customer"
+                class="flex flex-col w-full p-4 rounded border border-gray-700 hover:border-blue-400">
+                <p class="text-xl text-left font-normal w-full">Customer</p>
+                <p class="pt-2 w-full text-left text-sm font-normal">
+                    Use this for ordering food in kantin.
+                </p>
+            </button>
+        </form>
+        <form method="post">
+            {% csrf_token %}
+            <button  type="submit" name="action" value="stall"
+                class="mt-4 flex flex-col w-full p-4 rounded border border-gray-700 hover:border-blue-400">
+                <p class="text-xl text-left font-normal w-full">Stall</p>
+                <p class="pt-2 w-full text-left text-sm font-normal">
+                    Use this if you want to sell food in kantin.
+                </p>
+            </button>
+        </form>
+        <p class="text-sm mt-4">You can change this later in settings. If you close this page, the system default to customer.</p>
+    </div>
+</div>
+{% endblock %}
