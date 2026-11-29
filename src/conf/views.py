@@ -11,7 +11,7 @@ User = get_user_model()
 
 def signup(request):
     if request.user.is_authenticated:
-        return redirect("/home")  # replace with your target url name
+        return redirect("/home")
     status = "hidden"
     if request.method == "POST":
         form = SignupForm(request.POST)
@@ -57,7 +57,7 @@ def activate(request, uidb64, token):
 
     if user is not None and default_token_generator.check_token(user, token):
         if user.is_active:
-            redirect('home')
+            redirect('/home')
         else:
             user.is_active = True
             user.save(update_fields=["is_active"])
@@ -70,22 +70,24 @@ def activate(request, uidb64, token):
 
 @login_required
 def setup(request):
-    data = request.session.pop("newly_activated", False)
-
+    if not request.session.get("newly_activated"):
+        return redirect("/home")    
     if request.method == "POST":
         action = request.POST.get("action")
         if action == "customer":
             user = request.user
             user.user_type = "customer"
             user.save(update_fields=["user_type"])
+            request.session.pop("newly_activated", False)
             return redirect("/customer")
         elif action == "stall":
             user = request.user
             user.user_type = "stall"
             user.save(update_fields=["user_type"])
+            request.session.pop("newly_activated", False)
             return redirect("/stall")
 
-    if request.user.is_authenticated and data:
+    if request.user.is_authenticated:
         return render(request, "account/setup.html")
     else:
         return redirect("/home")
@@ -114,13 +116,16 @@ def delete(request, uidb64, token):
         user = None
 
     if user is not None and default_token_generator.check_token(user, token):
-        request.session["want_to_delete"] = True
+        request.session["delete_confirm"] = True
         return redirect('/conf/account/delete_confirm')
     else:
+        print("wtf")
         return redirect('/home')
 
 @login_required
 def confirm_delete(request):
+    if not request.session.get("delete_confirm"):
+        return redirect("/home")
     hidden  = "hidden"
     message = ""
     if request.method == "POST":
@@ -131,6 +136,7 @@ def confirm_delete(request):
             if user.check_password(password):
                 logout(request)
                 user.delete()
+                request.session.pop("delete_confirm", False)
                 return redirect("/home")
             else:
                 message = "Invalid password."

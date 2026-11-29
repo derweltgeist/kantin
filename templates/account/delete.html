@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Sign Up — Kantin{% endblock %}
+{% block title %}Confirm Deletion — Kantin{% endblock %}
 {% block content %}
 {% load static %}
 <div
 class="flex min-h-screen items-center justify-center pt-4 bg-linear-to-r from-purple-800 via-blue-400 to-cyan-400">
     <div class="shadow-sm rounded-xl bg-white p-10 w-full lg:w-1/2 min-h-screen lg:h-auto">
-        <p class="font-bold text-xl mb-4 mt-8 lg:mt-0">Confirm Deletion</p>
+        <p class="font-bold text-xl mb-4 mt-8">Confirm Deletion</p>
         <p class="font-normal text-sm mb-4">Please type your password to confirm for security.</p>
         <form method="post">
             {% csrf_token %}
