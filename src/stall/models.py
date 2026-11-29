@@ -22,6 +22,9 @@ class MenuList(models.Model):
     # date
     date_added  = models.DateTimeField(auto_now_add=True)
     date_edited = models.DateTimeField(auto_now=True)
+    # info
+    stock = models.PositiveIntegerField(default=1)
+    price = models.DecimalField(max_digits=20, decimal_places=2)
 
 class MenuGallery(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
