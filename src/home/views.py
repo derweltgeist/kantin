@@ -6,25 +6,21 @@ LOCATIONS = [
         "slug": "gku-2",
         "name": "GKU 2",
         "description": "Kantin di area Gedung Kuliah Umum 2.",
-        "icon": "🏢",
     },
     {
         "slug": "koica",
         "name": "Koica",
         "description": "Pilihan kantin di area Koica.",
-        "icon": "🏬",
     },
     {
         "slug": "asrama-tb-2",
         "name": "Asrama TB 2",
         "description": "Kantin untuk area Asrama TB 2.",
-        "icon": "🏠",
     },
     {
         "slug": "asrama-tb-3",
         "name": "Asrama TB 3",
         "description": "Kantin untuk area Asrama TB 3.",
-        "icon": "🏡",
     },
 ]
 
