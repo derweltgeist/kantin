@@ -1,6 +1,8 @@
 from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+LOGIN_URL = "/conf/account/login"
+
 # Security configurations
 # It also includes superuser email
 
