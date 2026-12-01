@@ -9,23 +9,36 @@ from .forms import SignupForm, LoginForm, DeleteForm, verify_email
 
 User = get_user_model()
 
+signup_message = "Check your email to activate your account, do not forget to check spam. The activation link expires in one hour, click the button below to resend."
+signup_resent_counter = 1
+
 def signup(request):
+    global signup_message, signup_resent_counter
     if request.user.is_authenticated:
         return redirect("/home")
     status = "hidden"
+    form = SignupForm()
     if request.method == "POST":
-        form = SignupForm(request.POST)
-        if form.is_valid():
-            user = form.save(commit=False)
-            user.is_active = False
-            user.save()
-            verify_email(request, user, "activate")
-            status = ""
-        else:
-            form.add_error(None, "An internal error has occured.")
-    else:
-        form = SignupForm()
-    return render(request, "account/signup.html", {"form": form, "display" : status})
+        action = request.POST.get("action")
+        if action == "signup":
+            form = SignupForm(request.POST)
+            if form.is_valid():
+                user = form.save(commit=False)
+                user.is_active = False
+                user.save()
+                verify_email(request, user, "activate")
+                status = ""
+        elif action == "resend":
+            email    = request.POST.get("email", "").strip()
+            username = request.POST.get("username", "").strip()
+            form = SignupForm(initial={"email": email, "username": username})
+            user = User.objects.filter(email__iexact=email, is_active=False).first()
+            if user:
+                verify_email(request, user, "activate")
+                status = ""
+                signup_message = f"Check your email to activate your account, do not forget to check spam. The activation link expires in one hour, click the button below to resend. Verification link has been resent ({signup_resent_counter}x)"
+                signup_resent_counter += 1
+    return render(request, "account/signup.html", {"form": form, "display" : status, "signup_message" : signup_message})
 
 def login_website(request):
     if request.user.is_authenticated:
@@ -64,7 +77,7 @@ def activate(request, uidb64, token):
             user.backend = "django.contrib.auth.backends.ModelBackend"
             login(request, user)
             request.session["newly_activated"] = True
-            return redirect('/conf/account/setup')
+            return redirect('/account/setup')
 
     return render(request, "account/invalid.html", status=400)
 
@@ -92,10 +105,14 @@ def setup(request):
     else:
         return redirect("/home")
 
+delete_button = "Delete"
+counter = 1
+
 @login_required
 def settings(request):
     delete_message = ""
     delete_hidden  = "hidden"
+    global delete_button, counter
     if request.method == "POST":
         action = request.POST.get("action")
         if action == "logout":
@@ -103,10 +120,16 @@ def settings(request):
             return redirect("home")
         elif action == "delete":
             verify_email(request, request.user, "delete")
-            delete_message = "Check your email for the verification link, as well as the spam folder if required."
+            if delete_button == "Resend":
+                delete_message = f"Check your email for the verification link, as well as the spam folder if required. Verification link has been resent to your email ({counter}x)"
+                counter += 1
+            else:
+                delete_message = "Check your email for the verification link, as well as the spam folder if required."
             delete_hidden  = ""
+            delete_button  = "Resend"
 
-    return render(request, "account/settings.html", {"delete_message" : delete_message, "delete_hidden" : delete_hidden})
+    return render(request, "account/settings.html", {
+        "delete_message" : delete_message, "delete_hidden" : delete_hidden, "delete_button" : delete_button})
 
 def delete(request, uidb64, token):
     try:
@@ -117,7 +140,7 @@ def delete(request, uidb64, token):
 
     if user is not None and default_token_generator.check_token(user, token):
         request.session["delete_confirm"] = True
-        return redirect('/conf/account/delete_confirm')
+        return redirect('/account/delete_confirm')
     else:
         print("wtf")
         return redirect('/home')

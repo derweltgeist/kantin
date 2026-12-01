@@ -21,10 +21,10 @@ class="flex min-h-screen items-center justify-center pt-4 bg-linear-to-r from-bl
         </form>
         <form class="grid grid-rows-1 grid-cols-[80%_20%] w-full" method="post">
             {% csrf_token %}
-            <p class="text-sm font-normal my-5 p-2">Delete this account, you will be asked to verify your email. <b>This step can't be undone!</b></p>
+            <p class="text-sm font-normal my-5 p-2">Delete this account, you will be asked to verify your email with an expiration time of one hour. <b>This step can't be undone!</b></p>
             <button type="submit" name="action" value="delete" 
             class="text-center font-normal text-xl font-bold my-5 rounded p-2 border border-red-400 bg-red-400 hover:bg-white text-black hover:text-black"
-            >Delete</button>
+            >{{ delete_button }}</button>
         </form>
         <div class="{{ delete_hidden }} rounded border-red-700 bg-red-300 text-red-900 p-4 my-5">
             <p>{{ delete_message }}</p>
