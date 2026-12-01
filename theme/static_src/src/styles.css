@@ -9,3 +9,45 @@
   * the scope of this path.
   */
 @source "../../../**/*.{html,py,js}";
+
+@layer components {
+  .site-body {
+    background: linear-gradient(135deg, #f0f9ff, #f0fdf4 52%, #eff6ff);
+    color: #0f172a;
+  }
+
+  .landing-hero {
+    padding: clamp(2rem, 6vw, 5rem) 1rem;
+    background: linear-gradient(
+      120deg,
+      var(--color-sky-400),
+      var(--color-green-400),
+      var(--color-blue-700)
+    );
+    color: white;
+  }
+
+  .landing-hero-description {
+    color: rgb(255 255 255 / 90%);
+  }
+
+  .location-bubble {
+    border-top: 3px solid var(--color-sky-400);
+  }
+
+  .step-bubble {
+    border-top: 3px solid var(--color-green-400);
+  }
+}
+
+body .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  isolation: isolate;
+}
+
+body .location-bubble,
+body .step-bubble {
+  border-radius: 0;
+}
