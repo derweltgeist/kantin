@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Welcome — Kantin{% endblock %}
+{% block content %}
+{% load static %}
+<div class="w-full bg-white min-h-screen flex flex-col">
+    <div class="grid grid-rows-1 grid-cols-1 md:grid-cols-[30%_70%]">
+        <div id="profile" class="py-4 md:py-12 md:shadow-lg md:border-r border-gray-200 min-h-screen flex flex-col">
+            <div class="px-4 pb-5 w-full flex flex-col border-b border-gray-200">
+                <p class="text-lg font-bold">{{ username }}</p>
+                <p>{{ email }}</p>
+            </div>
+            <div class="w-full flex flex-col">
+                <a class="w-full p-4 text-sm font-normal border-b border-gray-200 hover:bg-gray-200" href="/stall/description">Desciption</a>
+                <a class="w-full p-4 text-sm font-normal border-b border-gray-200 hover:bg-gray-200" href="/stall/menu">Menu</a>
+                <a class="w-full p-4 text-sm font-normal border-b border-gray-200 hover:bg-gray-200" href="/stall/customer">Customer</a>
+            </div>
+        </div>
+        <div id="menu" class="px-4 md:py-12 w-full min-h-screen">
+            <div class="my-4 flex flex-col sm:grid sm:grid-rows-1 sm:grid-cols-[60%_40%] lg:grid-cols-[80%_20%] w-full">
+                <p class="text-xl font-bold mb-4 sm:mb-0 p-2">Menu</p>
+                <a href="/stall/new" class="block sm:w-auto w-full text-center font-normal text-xl font-bold rounded p-2 border border-black bg-black hover:bg-white text-white hover:text-black">
+                    New
+                </a>
+            </div>
+            <div class="rounded-xl border border-gray-200 shadow-sm w-full my-4 flex flex-col sm:grid sm:grid-rows-1 sm:grid-cols-[40%_60%] lg:grid-cols-[30%_70%]">
+                <div class="rounded-r rounded-xl overflow-hidden w-full bg-blue-200">
+                    <img class="w-full h-full" src="{% static 'sample.jpg' %}" alt="Site Logo">
+                </div>
+                <div class="p-4 w-full">
+                    <p class="text-lg font-bold">Ayam Goreng</p>
+                    <p>Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum </p>
+                    <div class="w-full flex flex-col sm:flex-row justify-end py-6">
+                        <button class=" rounded-xl font-thin px-3 py-2 mb-4 mr-0 sm:mb-0 sm:mr-4 border border-black bg-black hover:bg-white text-white hover:text-black">Contoh</button>
+                        <button class=" rounded-xl font-thin px-3 py-2 mb-4 mr-0 sm:mb-0 sm:mr-4 border border-black bg-black hover:bg-white text-white hover:text-black">Contoh</button>
+                        <button class=" rounded-xl font-thin px-3 py-2 mb-4 mr-0 sm:mb-0 sm:mr-4 border border-black bg-black hover:bg-white text-white hover:text-black">Contoh</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div class="bottom-0 fixed w-full md:hidden mt-16 flex flex-row justify-center shadow-lg border-black border-b border-t bg-white">
+        <button onclick="changeTabToMenu()" class="h-full p-4 w-1/2 text-center hover:bg-black hover:text-white border-r border-black">Stall Menu</button>
+        <button onclick="changeTabToProfile()" class="h-full p-4 w-1/2 text-center hover:bg-black hover:text-white">Stall Profile</button>
+    </div>
+</div>
+<script>
+    let state = "both";
+    let tab   = "menu";
+    function handleViewportChange() {
+        const width = window.innerWidth;
+        const profile = document.getElementById("profile");
+        const menu    = document.getElementById("menu");
+        if (width >= 768) {
+            state = "both";
+                profile.classList.remove("hidden");
+                menu.classList.remove("hidden");            
+        } else {
+            state = "one";
+            if (tab === "menu") {
+                profile.classList.add("hidden");
+                menu.classList.remove("hidden");
+            } else {
+                profile.classList.remove("hidden");
+                menu.classList.add("hidden");                
+            }
+        };
+    };
+
+    function changeTabToProfile() {
+        if (state === "one") {
+            const profile = document.getElementById("profile");
+            const menu    = document.getElementById("menu");
+            tab = "profile";
+            profile.classList.remove("hidden");
+            menu.classList.add("hidden");
+        };
+    };
+
+    function changeTabToMenu() {
+        if (state === "one") {
+            const profile = document.getElementById("profile");
+            const menu    = document.getElementById("menu");
+            tab = "menu";
+            profile.classList.add("hidden");
+            menu.classList.remove("hidden");
+        };
+    };
+
+    window.addEventListener("load", handleViewportChange);
+    window.addEventListener("resize", handleViewportChange);
+</script>
+{% endblock %}

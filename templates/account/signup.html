@@ -3,8 +3,8 @@
 {% block content %}
 {% load static %}
 <div
-class="flex min-h-screen items-center justify-center pt-4 bg-linear-to-r from-sky-400 via-green-400 to-blue-700">
-    <div class="shadow-sm rounded bg-white p-10 w-full lg:w-1/2">
+class="flex min-h-screen items-center justify-center bg-linear-to-r from-sky-400 via-green-400 to-blue-700">
+    <div class="shadow-sm bg-white p-10 min-h-screen md:h-auto w-full lg:w-3/4 xl:w-1/2">
         <h1 class="text-xl font-bold my-5">Sign Up</p>
         <p class="text-sm my-5 font-normal">
             If the format is valid, you will be sent an activation link to your email.
@@ -43,13 +43,13 @@ class="flex min-h-screen items-center justify-center pt-4 bg-linear-to-r from-sk
                 </ul>
             </div>
             {% endif %}
-            <label class="text-sm font-normal my-5" for="{{ form.username.id_for_label }}">Enter Username</label>
+            <label class="text-sm font-normal my-5" for="{{ form.username.id_for_label }}">Enter Name</label>
             <input
                 id="{{ form.username.id_for_label }}"
                 name="{{ form.username.name }}"
                 type="text"
                 value="{{ form.username.value|default:'' }}"
-                placeholder="Max 150 characters."
+                placeholder="Max 150 characters. This will be used for ordering."
                 class="my-2 rounded border p-2 font-thin text-sm w-full"
             >
             {% if form.username.errors %}

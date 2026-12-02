@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Setup — Kantin{% endblock %}
+{% block title %}Activate Your Account — Kantin{% endblock %}
 {% block content %}
 {% load static %}
 <div
-class="flex min-h-screen items-center justify-center pt-4 bg-linear-to-r from-purple-800 via-blue-400 to-cyan-400">
-    <div class="shadow-sm rounded-xl bg-white p-10 w-full lg:w-1/2 min-h-screen lg:h-auto">
+class="flex min-h-screen items-center justify-center bg-linear-to-r from-purple-800 via-blue-400 to-cyan-400">
+    <div class="shadow-sm bg-white p-10 min-h-screen md:h-auto w-full lg:w-3/4 xl:w-1/2">
         <p class="font-bold text-xl mb-4 mt-8">Select the account type:</p>
         <form method="post">
             {% csrf_token %}

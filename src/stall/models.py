@@ -3,13 +3,37 @@ import uuid
 from django.db import models
 from django.conf import settings
 
-# Create your models here.
-class MenuList(models.Model):
+class StallList(models.Model):
     id = models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True)
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
-        related_name="menus",
+        related_name="stalls",
+    )
+    stall_desc     = models.CharField(max_length=300, blank=False, default="Put your description here.")
+    stall_public   = models.BooleanField(default=False)
+    stall_logo     = models.ImageField(
+        upload_to="logo/",
+        default="logo/default.jpg",
+        blank=True,
+    )
+    stall_banner = models.ImageField(
+        upload_to="banner/",
+        default="banner/default.jpg",
+        blank=True,
+    )
+    # date
+    date_added  = models.DateTimeField(auto_now_add=True)
+    date_edited = models.DateTimeField(auto_now=True)
+    top_choice  = models.JSONField(blank=False, default=list)
+
+# Create your models here.
+class MenuList(models.Model):
+    id = models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True)
+    user = models.ForeignKey(
+        StallList,
+        on_delete=models.CASCADE,
+        related_name="stalls",
     )
     # title and desc
     menu_title   = models.CharField(max_length=150, blank=False)

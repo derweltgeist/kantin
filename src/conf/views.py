@@ -6,6 +6,7 @@ from django.utils.encoding import force_str
 from django.utils.http import urlsafe_base64_decode
 
 from .forms import SignupForm, LoginForm, DeleteForm, verify_email
+from src.stall.models import StallList
 
 User = get_user_model()
 
@@ -97,6 +98,8 @@ def setup(request):
             user = request.user
             user.user_type = "stall"
             user.save(update_fields=["user_type"])
+            the_list = StallList(user=user)
+            the_list.save()
             request.session.pop("newly_activated", False)
             return redirect("/stall")
 

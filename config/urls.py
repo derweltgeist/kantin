@@ -17,6 +17,8 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from django.shortcuts import redirect
+from django.conf.urls.static import static
+from .settings import DEBUG, MEDIA_URL, MEDIA_ROOT
 
 def main(request):
     return redirect('/home')
@@ -29,3 +31,6 @@ urlpatterns = [
     path("stall/",    include("src.stall.urls")), # e.g. /stall for shop management.
     path("customer/", include("src.customer.urls")),    # e.g. /customer for customer orders.
 ]
+
+if DEBUG:
+    urlpatterns += static(MEDIA_URL, document_root=MEDIA_ROOT)

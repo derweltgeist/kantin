@@ -1,42 +1,83 @@
 {% extends "base.html" %}
-{% block title %}Welcome — Kantin{% endblock %}
+{% block title %}Description — Kantin{% endblock %}
 {% block content %}
 {% load static %}
 <div class="w-full bg-white min-h-screen flex flex-col">
     <div class="pt-16 md:p-0 grid grid-rows-1 grid-cols-1 md:grid-cols-[30%_70%]">
-        <div id="profile" class="py-4 md:py-24 md:shadow-lg md:border-r border-gray-200 min-h-screen flex flex-col">
+        <div id="profile" class="py-4 md:py-12 md:shadow-lg md:border-r border-gray-200 min-h-screen flex flex-col">
             <div class="px-4 pb-5 w-full flex flex-col border-b border-gray-200">
                 <p class="text-lg font-bold">{{ username }}</p>
                 <p>{{ email }}</p>
             </div>
             <div class="w-full flex flex-col">
-                <a class="w-full p-4 text-sm font-normal border-b border-gray-200 hover:bg-gray-200" href="/stall/description">About</a>
+                <a class="w-full p-4 text-sm font-normal border-b border-gray-200 hover:bg-gray-200" href="/stall/description">Description</a>
                 <a class="w-full p-4 text-sm font-normal border-b border-gray-200 hover:bg-gray-200" href="/stall/menu">Menu</a>
                 <a class="w-full p-4 text-sm font-normal border-b border-gray-200 hover:bg-gray-200" href="/stall/customer">Customer</a>
             </div>
         </div>
-        <div id="menu" class="px-4 pb-4 md:py-24 w-full min-h-screen">
-            <div class="my-4 flex flex-col sm:grid sm:grid-rows-1 sm:grid-cols-[60%_40%] lg:grid-cols-[70%_30%] w-full">
-                <p class="text-xl font-bold mb-4 sm:mb-0 p-2">Menu</p>
-                <a class="block sm:w-auto w-full text-center font-normal text-xl font-bold rounded p-2 border border-black bg-black hover:bg-white text-white hover:text-black">
-                    New
-                </a>
-            </div>
-            <div class="rounded-xl border border-gray-200 shadow-sm w-full my-4 flex flex-col sm:grid sm:grid-rows-1 sm:grid-cols-[40%_60%] lg:grid-cols-[30%_70%]">
-                <div class="rounded-r rounded-xl overflow-hidden w-full bg-blue-200">
-                    <img class="w-full h-full" src="{% static 'sample.jpg' %}" alt="Site Logo">
+        <div id="menu" class="px-4 pb-24 md:py-12 w-full min-h-screen">
+            <!-- Description -->
+            <form method="post">
+                {% csrf_token %}
+                <p class="text-xl font-bold mb-4 sm:mb-0 py-4">Stall Description</p>
+                <div id="editDesc_box" class="rounded shadow-lg border border-gray-200 border-sm w-full p-2 mb-4">
+                    <p class="text-sm font-normal mb-4 sm:mb-0 p-2 w-full h-full">{{ description }}</p>
                 </div>
-                <div class="p-4 w-full">
-                    <p class="text-lg font-bold">Ayam Goreng</p>
-                    <p>Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum Lorem ipsum </p>
-                    <div class="w-full flex flex-col sm:flex-row justify-end py-6">
-                        <button class=" rounded-xl font-thin px-3 py-2 mb-4 mr-0 sm:mb-0 sm:mr-4 border border-black bg-black hover:bg-white text-white hover:text-black">Contoh</button>
-                        <button class=" rounded-xl font-thin px-3 py-2 mb-4 mr-0 sm:mb-0 sm:mr-4 border border-black bg-black hover:bg-white text-white hover:text-black">Contoh</button>
-                        <button class=" rounded-xl font-thin px-3 py-2 mb-4 mr-0 sm:mb-0 sm:mr-4 border border-black bg-black hover:bg-white text-white hover:text-black">Contoh</button>
-                    </div>
+                <div id="saveDesc_box" class="hidden rounded shadow-lg border border-blue-200 border-sm w-full p-2 mb-4">
+                    <textarea name="text_desc" class="text-sm font-normal mb-4 sm:mb-0 p-2 w-full h-full">{{ description }}</textarea>
                 </div>
+                <div class="w-full flex justify-end">
+                    <button id="saveDesc" onclick="editDesc()" type="submit" name="action" value="edit_desc" class="hidden bg-blue-900 border border-blue-900 text-white px-4 py-3 rounded-lg hover:bg-white hover:text-blue-900">Save</button>
+                </div>
+            </form>
+            <div class="w-full flex justify-end">
+                <button id="editDesc" onclick="editDesc()" class="bg-blue-900 border border-blue-900 text-white px-4 py-3 rounded-lg hover:bg-white hover:text-blue-900">Edit</button>
             </div>
-
+            <div class="{{ desc_message_show }} rounded border-red-700 bg-red-300 text-red-900 p-4 my-5">
+                <p>{{ desc_message }}</p>
+            </div>  
+            <hr class="my-4">
+            <!-- Logo -->
+            <p class="text-xl font-bold mb-4 sm:mb-0 py-4">Stall Logo</p>
+            <p class="text-sm my-2">Preview:</p>
+            {% if logo_image %}
+                <img src="{{ logo_image.url }}" alt="Stall logo" class="max-w-full max-h-36 rounded-lg object-cover">
+            {% else %}
+                <p class="text-sm w-full my-2">No logo uploaded yet.</p>
+            {% endif %}
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="edit_logo">
+                <div id="logo-drop" class="min-h-36 mt-4 rounded shadow-lg border border-gray-200 border-sm w-full p-2 mb-4 flex justify-center items-center">
+                    <p id="logo-text" class="text-wrap text-sm">{{ logo_message }}</p>
+                    <input accept="image/*" class="hidden" type="file" id="logo-file" name="logo_file">
+                </div>
+                <div class="w-full flex flex-col md:flex-row md:justify-end">
+                    <label for="logo-file" class="text-center mb-2 md:mb-0 w-full md:w-auto md:mr-2 mr-0 bg-blue-900 border border-blue-900 text-white px-4 py-3 rounded-lg hover:bg-white hover:text-blue-900">Upload</label>
+                    <button type="submit" class="text-center w-full md:w-auto bg-blue-900 border border-blue-900 text-white px-4 py-3 rounded-lg hover:bg-white hover:text-blue-900">Save</button>
+                </div>
+            </form>
+            <hr class="my-4">
+            <!-- Banner -->
+            <p class="text-xl font-bold mb-4 sm:mb-0 py-4">Stall Banner</p>
+            <p class="text-sm my-2">Preview:</p>
+            {% if banner_image %}
+                <img src="{{ banner_image.url }}" alt="Stall banner" class="max-w-full max-h-36 rounded-lg object-cover">
+            {% else %}
+                <p class="text-sm w-full my-2">No banner uploaded yet.</p>
+            {% endif %}
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="edit_banner">
+                <div id="banner-drop" class="min-h-36 mt-4 rounded shadow-lg border border-gray-200 border-sm w-full p-2 mb-4 flex justify-center items-center">
+                    <p id="banner-text" class="text-wrap text-sm">{{ banner_message }}</p>
+                    <input accept="image/*" class="hidden" type="file" id="banner-file" name="banner_file">
+                </div>
+                <div class="w-full flex flex-col md:flex-row md:justify-end">
+                    <label for="banner-file" class="text-center mb-2 md:mb-0 w-full md:w-auto md:mr-2 mr-0 bg-blue-900 border border-blue-900 text-white px-4 py-3 rounded-lg hover:bg-white hover:text-blue-900">Upload</label>
+                    <button type="submit" class="text-center w-full md:w-auto bg-blue-900 border border-blue-900 text-white px-4 py-3 rounded-lg hover:bg-white hover:text-blue-900">Save</button>
+                </div>
+            </form>
         </div>
     </div>
     <div class="bottom-0 fixed w-full md:hidden mt-16 flex flex-row justify-center shadow-lg border-black border-b border-t bg-white">
@@ -45,6 +86,94 @@
     </div>
 </div>
 <script>
+
+    const logoDropBox = document.getElementById("logo-drop");
+    const logoFileInput = document.getElementById("logo-file");
+    const logoFileText  = document.getElementById("logo-text");
+
+    logoDropBox.addEventListener("dragover", (e) => {
+        e.preventDefault(); // Required so 'drop' fires instead of opening the file in browser
+    });
+
+    logoDropBox.addEventListener("drop", (e) => {
+        e.preventDefault();
+        if (e.dataTransfer.files.length > 0) {
+            if (!e.dataTransfer.files[0].type.startsWith("image/")) {
+                logoFileInput.value = "";
+                logoFileText.innerText = "Only images are allowed.";
+                return;
+            };
+            dt = new DataTransfer();
+            dt.items.add(e.dataTransfer.files[0]);
+            logoFileInput.files = dt.files;
+            logoFileText.innerText = "Uploaded file: " + e.dataTransfer.files[0].name;
+        };
+    });
+
+    logoFileInput.addEventListener("change", () => {
+        if (logoFileInput.files.length === 0) return;
+        if (!logoFileInput.files[0].type.startsWith("image/")) {
+            logoFileInput.value = "";
+            logoFileText.innerText = "Only images are allowed.";
+            return;
+        };
+        logoFileText.innerText = "Uploaded file: " + logoFileInput.files[0].name;
+    });
+
+    const bannerDropBox = document.getElementById("banner-drop");
+    const bannerFileInput = document.getElementById("banner-file");
+    const bannerFileText  = document.getElementById("banner-text");
+
+    bannerDropBox.addEventListener("dragover", (e) => {
+        e.preventDefault(); // Required so 'drop' fires instead of opening the file in browser
+    });
+
+    bannerDropBox.addEventListener("drop", (e) => {
+        e.preventDefault();
+        if (e.dataTransfer.files.length > 0) {
+            if (!e.dataTransfer.files[0].type.startsWith("image/")) {
+                bannerFileInput.value = "";
+                bannerFileText.innerText = "Only images are allowed.";
+                return;
+            };
+            dt = new DataTransfer();
+            dt.items.add(e.dataTransfer.files[0]);
+            bannerFileInput.files = dt.files;
+            bannerFileText.innerText = "Uploaded file: " + e.dataTransfer.files[0].name;
+        };
+    });
+
+    bannerFileInput.addEventListener("change", () => {
+        if (bannerFileInput.files.length === 0) return;
+        if (!bannerFileInput.files[0].type.startsWith("image/")) {
+            bannerFileInput.value = "";
+            bannerFileText.innerText = "Only images are allowed.";
+            return;
+        };
+        bannerFileText.innerText = "Uploaded file: " + bannerFileInput.files[0].name;
+    });
+
+    let currently_editing_desc = false;
+    function editDesc() {
+        const edit = document.getElementById("editDesc");
+        const save = document.getElementById("saveDesc");
+        const edit_box = document.getElementById("editDesc_box");
+        const save_box = document.getElementById("saveDesc_box");
+        if (currently_editing_desc === true) {
+            edit.classList.remove("hidden");
+            edit_box.classList.remove("hidden");
+            save.classList.add("hidden");
+            save_box.classList.add("hidden");
+            currently_editing_desc = false;
+        } else {
+            edit.classList.add("hidden");
+            edit_box.classList.add("hidden");
+            save.classList.remove("hidden");   
+            save_box.classList.remove("hidden");
+            currently_editing_desc = true;         
+        };
+    }
+
     let state = "both";
     let tab   = "menu";
     function handleViewportChange() {

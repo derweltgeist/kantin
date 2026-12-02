@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block title %}New Menu — Kantin{% endblock %}
+{% block content %}
+{% load static %}
+<div class="w-full bg-white min-h-screen flex flex-col">
+    <div class="pt-16 md:p-0 grid grid-rows-1 grid-cols-1 md:grid-cols-[30%_70%]">
+        <div id="profile" class="py-4 md:py-12 md:shadow-lg md:border-r border-gray-200 min-h-screen flex flex-col">
+            <div class="px-4 pb-5 w-full flex flex-col border-b border-gray-200">
+                <p class="text-lg font-bold">{{ username }}</p>
+                <p>{{ email }}</p>
+            </div>
+            <div class="w-full flex flex-col">
+                <a class="w-full p-4 text-sm font-normal border-b border-gray-200 hover:bg-gray-200" href="/stall/description">Description</a>
+                <a class="w-full p-4 text-sm font-normal border-b border-gray-200 hover:bg-gray-200" href="/stall/menu">Menu</a>
+                <a class="w-full p-4 text-sm font-normal border-b border-gray-200 hover:bg-gray-200" href="/stall/customer">Customer</a>
+            </div>
+        </div>
+        <div id="menu" class="px-4 pb-24 md:py-12 w-full min-h-screen">
+            <!-- Description -->
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <div class="my-5 bg-red-100 text-sm text-red-900 p-5">
+                        <p>An error is detected.</p>
+                        <span class="font-thin">{{ form.non_field_errors }}</span>
+                    </div>
+                {% endif %}
+                <p class="text-xl font-bold mb-4 sm:mb-0 py-4">Create New Menu</p>
+                <label class="text-sm font-normal my-5" for="{{ form.menu_title.id_for_label }}">Menu Title</label>
+                <input
+                    id="{{ form.menu_title.id_for_label }}"
+                    name="{{ form.menu_title.name }}"
+                    type="text"
+                    value="{{ form.menu_title.value|default:'' }}"
+                    placeholder="Ayam Goreng Pesona"
+                    class="my-2 rounded border p-2 font-thin text-sm w-full"
+                >
+                {% if form.menu_title.errors %}
+                    <div class="my-5 text-sm bg-red-100 text-red-900 p-5">
+                        <p>Error in menu title:</p>
+                        <ul class="font-thin">
+                        {% for error in form.menu_title.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+                <label class="text-sm font-normal my-5" for="{{ form.menu_price.id_for_label }}">Menu Price</label>
+                <input
+                    id="{{ form.menu_price.id_for_label }}"
+                    name="{{ form.menu_price.name }}"
+                    type="text"
+                    value="{{ form.menu_price.value|default:'' }}"
+                    placeholder="Rp10.000,00"
+                    class="my-2 rounded border p-2 font-thin text-sm w-full"
+                >
+                {% if form.menu_price.errors %}
+                    <div class="my-5 text-sm bg-red-100 text-red-900 p-5">
+                        <p>Error in menu price:</p>
+                        <ul class="font-thin">
+                        {% for error in form.menu_price.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+                <label class="text-sm font-normal my-5" for="{{ form.menu_stock.id_for_label }}">Menu Stock</label>
+                <input
+                    id="{{ form.menu_stock.id_for_label }}"
+                    name="{{ form.menu_stock.name }}"
+                    type="text"
+                    value="{{ form.menu_stock.value|default:'' }}"
+                    placeholder="20"
+                    class="my-2 rounded border p-2 font-thin text-sm w-full"
+                >
+                {% if form.menu_stock.errors %}
+                    <div class="my-5 text-sm bg-red-100 text-red-900 p-5">
+                        <p>Error in menu stock:</p>
+                        <ul class="font-thin">
+                        {% for error in form.menu_stock.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+                <p class="text-xl font-bold mb-4 sm:mb-0 py-4">Menu Description</p>
+                <div id="editDesc_box" class="rounded shadow-lg border border-gray-200 border-sm w-full p-2 mb-4">
+                    <p id="descText" class="text-sm font-normal mb-4 sm:mb-0 p-2 w-full h-full">{{ description }}</p>
+                </div>
+                <div id="saveDesc_box" class="hidden rounded shadow-lg border border-blue-200 border-sm w-full p-2 mb-4">
+                    <textarea id="editText" name="text_desc" class="text-sm font-normal mb-4 sm:mb-0 p-2 w-full h-full">{{ description }}</textarea>
+                </div>
+                <div class="w-full flex justify-end">
+                    <button type="button" id="saveDesc" onclick="runEditDesc()" class="hidden bg-blue-900 border border-blue-900 text-white px-4 py-3 rounded-lg hover:bg-white hover:text-blue-900">Save</button>
+                </div>
+                <div class="w-full flex justify-end">
+                    <button type="button" id="editDesc" onclick="runEditDesc()" class="bg-blue-900 border border-blue-900 text-white px-4 py-3 rounded-lg hover:bg-white hover:text-blue-900">Edit</button>
+                </div>
+                <div class="{{ desc_message_show }} rounded border-red-700 bg-red-300 text-red-900 p-4 my-5">
+                    <p>{{ desc_message }}</p>
+                </div>  
+                <hr class="my-4">
+                <!-- Banner -->
+                <p class="text-xl font-bold mb-4 sm:mb-0 py-4">Menu Banner</p>
+                <p class="text-sm my-2">Preview:</p>
+                {% if banner_image %}
+                    <img src="{{ banner_image.url }}" alt="Stall banner" class="max-w-full max-h-36 rounded-lg object-cover">
+                {% else %}
+                    <p class="text-sm w-full my-2">No banner uploaded yet.</p>
+                {% endif %}
+                <input type="hidden" name="action" value="edit_banner">
+                <div id="banner-drop" class="min-h-36 mt-4 rounded shadow-lg border border-gray-200 border-sm w-full p-2 mb-4 flex justify-center items-center">
+                    <p id="banner-text" class="text-wrap text-sm">{{ banner_message }}</p>
+                    <input accept="image/*" class="hidden" type="file" id="banner-file" name="banner_file">
+                </div>
+                <div class="w-full flex flex-col md:flex-row md:justify-end">
+                    <label for="banner-file" class="text-center mb-2 md:mb-0 w-full md:w-auto md:mr-2 mr-0 bg-blue-900 border border-blue-900 text-white px-4 py-3 rounded-lg hover:bg-white hover:text-blue-900">Upload</label>
+                    <button type="submit" class="text-center w-full md:w-auto bg-blue-900 border border-blue-900 text-white px-4 py-3 rounded-lg hover:bg-white hover:text-blue-900">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="bottom-0 fixed w-full md:hidden mt-16 flex flex-row justify-center shadow-lg border-black border-b border-t bg-white">
+        <button onclick="changeTabToMenu()" class="h-full p-4 w-1/2 text-center hover:bg-black hover:text-white border-r border-black">Stall Menu</button>
+        <button onclick="changeTabToProfile()" class="h-full p-4 w-1/2 text-center hover:bg-black hover:text-white">Stall Profile</button>
+    </div>
+</div>
+<script>
+
+    const bannerDropBox = document.getElementById("banner-drop");
+    const bannerFileInput = document.getElementById("banner-file");
+    const bannerFileText  = document.getElementById("banner-text");
+
+    bannerDropBox.addEventListener("dragover", (e) => {
+        e.preventDefault(); // Required so 'drop' fires instead of opening the file in browser
+    });
+
+    bannerDropBox.addEventListener("drop", (e) => {
+        e.preventDefault();
+        if (e.dataTransfer.files.length > 0) {
+            if (!e.dataTransfer.files[0].type.startsWith("image/")) {
+                bannerFileInput.value = "";
+                bannerFileText.innerText = "Only images are allowed.";
+                return;
+            };
+            dt = new DataTransfer();
+            dt.items.add(e.dataTransfer.files[0]);
+            bannerFileInput.files = dt.files;
+            bannerFileText.innerText = "Uploaded file: " + e.dataTransfer.files[0].name;
+        };
+    });
+
+    bannerFileInput.addEventListener("change", () => {
+        if (bannerFileInput.files.length === 0) return;
+        if (!bannerFileInput.files[0].type.startsWith("image/")) {
+            bannerFileInput.value = "";
+            bannerFileText.innerText = "Only images are allowed.";
+            return;
+        };
+        bannerFileText.innerText = "Uploaded file: " + bannerFileInput.files[0].name;
+    });
+
+    let currently_editing_desc = false;
+
+    function runEditDesc() {
+        const edit = document.getElementById("editDesc");
+        const save = document.getElementById("saveDesc");
+        const desc = document.getElementById("descText");
+        const editDesc = document.getElementById("editText");
+        const edit_box = document.getElementById("editDesc_box");
+        const save_box = document.getElementById("saveDesc_box");
+        if (currently_editing_desc === true) {
+            edit.classList.remove("hidden");
+            edit_box.classList.remove("hidden");
+            save.classList.add("hidden");
+            save_box.classList.add("hidden");
+            desc.innerText = editDesc.value;
+            currently_editing_desc = false;
+        } else {
+            edit.classList.add("hidden");
+            edit_box.classList.add("hidden");
+            save.classList.remove("hidden");   
+            save_box.classList.remove("hidden");
+            currently_editing_desc = true;         
+        };
+    }
+
+    let state = "both";
+    let tab   = "menu";
+    function handleViewportChange() {
+        const width = window.innerWidth;
+        const profile = document.getElementById("profile");
+        const menu    = document.getElementById("menu");
+        if (width >= 768) {
+            state = "both";
+                profile.classList.remove("hidden");
+                menu.classList.remove("hidden");            
+        } else {
+            state = "one";
+            if (tab === "menu") {
+                profile.classList.add("hidden");
+                menu.classList.remove("hidden");
+            } else {
+                profile.classList.remove("hidden");
+                menu.classList.add("hidden");                
+            }
+        };
+    };
+
+    function changeTabToProfile() {
+        if (state === "one") {
+            const profile = document.getElementById("profile");
+            const menu    = document.getElementById("menu");
+            tab = "profile";
+            profile.classList.remove("hidden");
+            menu.classList.add("hidden");
+        };
+    };
+
+    function changeTabToMenu() {
+        if (state === "one") {
+            const profile = document.getElementById("profile");
+            const menu    = document.getElementById("menu");
+            tab = "menu";
+            profile.classList.add("hidden");
+            menu.classList.remove("hidden");
+        };
+    };
+
+    window.addEventListener("load", handleViewportChange);
+    window.addEventListener("resize", handleViewportChange);
+</script>
+{% endblock %}
