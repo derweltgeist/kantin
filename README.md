@@ -12,3 +12,6 @@ Cara install:
 - setelah itu, ini fitur yang saya coba selesaikan dalam waktu yang saya sebut di comment di edunex:
 - stall setengah selesai, order belum selesai
 - tapi saya harus conserve posisi saya, dan juga karena team underperform pula, so menurut saya saya melakukan fair job
+
+Catatan: jika database missing, anda harus ```python3 manage.py migrate```
+
