@@ -11,7 +11,7 @@ LOGIN_URL = "/account/login"
 # Security configurations
 # It also includes superuser email
 
-SECRET_KEY = os.getenv("SECRET_KEY")
+SECRET_KEY = 'django-insecure-#hj!5o%b87hw^q&pr+gt@^s6_g42et9vfn&2etedpu^)seo(i9'
 PASSWORD_RESET_TIMEOUT = 3600
 ALLOWED_HOSTS = []
 AUTH_USER_MODEL = "conf.User"
